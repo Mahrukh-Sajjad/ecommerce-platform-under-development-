@@ -1,0 +1,7 @@
+.forgetPass-container {
+  min-height: 100vh;
+  background-color: #264eca;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
