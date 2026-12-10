@@ -141,12 +141,12 @@ router.get(
   requirePermission("product.view"),
   getAllProducts,
 );
-router.get(
-  "/getSingleProduct/:id",
-  authAdminMiddleware,
-  requirePermission("product.viewById"),
-  getSingleProduct,
-);
+// router.get(
+//   "/getSingleProduct/:id",
+//   authAdminMiddleware,
+//   requirePermission("product.viewById"),
+//   getSingleProduct,
+// );
 router.put(
   "/updateProduct/:id",
   authAdminMiddleware,
@@ -167,6 +167,8 @@ router.post(
   "/createCategory",
   authAdminMiddleware,
   requirePermission("category.create"),
+  upload.single("image"),
+  uploadToCloudinary,
   createCategory,
 );
 

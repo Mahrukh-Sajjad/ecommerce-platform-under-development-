@@ -13,8 +13,14 @@ const categorySchema = new mongoose.Schema(
       trim: true,
     },
     image: {
-      type: String,
-      default: null,
+      url: {
+        type: String,
+        required: true,
+      },
+      public_id: {
+        type: String,
+        required: true,
+      },
     },
     isActive: {
       type: Boolean,

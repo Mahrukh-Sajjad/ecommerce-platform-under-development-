@@ -393,7 +393,7 @@ const Table = ({
                           ) : // item.status || "-"
                           column.key === "image" ? (
                             <img
-                              src={item.image}
+                              src={item.image.url}
                               alt=""
                               className="w-12 h-12"
                             />
@@ -605,7 +605,9 @@ const Table = ({
               <div className="flex flex-wrap gap-4">
                 {columns.map((column) => (
                   <div
-                    className={column.key === "image" ? "w-full" : "w-full sm:w-[48%]"}
+                    className={
+                      column.key === "image" ? "w-full" : "w-full sm:w-[48%]"
+                    }
                     key={column.key}
                   >
                     <p className="text-sm text-gray-500">{column.label}</p>

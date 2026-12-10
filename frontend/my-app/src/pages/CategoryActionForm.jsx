@@ -1,3 +1,4 @@
+//
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useOutletContext, useNavigate } from "react-router-dom";
@@ -45,7 +46,10 @@ const CategoryActionForm = () => {
 
   useEffect(() => {
     if (actionFormMode === "edit" && selectedData) {
-      reset(selectedData);
+      reset({
+        ...selectedData,
+        isActive: selectedData.isActive ?? false,
+      });
     }
   }, [actionFormMode, selectedData, reset]);
 
@@ -71,20 +75,36 @@ const CategoryActionForm = () => {
     try {
       let response;
 
+      const formData = new FormData();
+
+      // Append image only if a new image is selected
+      if (data.image?.[0]) {
+        formData.append("image", data.image[0]);
+      }
+
+      formData.append("name", data.name);
+      formData.append("description", data.description || "");
+      formData.append("isActive", data.isActive);
+      formData.append("sortOrder", data.sortOrder);
+
       if (actionFormMode === "add") {
         response = await axios.post(
           "http://localhost:3000/api/v1/admin/createCategory",
-          data,
+          formData,
           {
-            headers: { Authorization: `Bearer ${token}` },
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
           },
         );
       } else {
         response = await axios.put(
           `http://localhost:3000/api/v1/admin/updateCategory/${selectedData._id}`,
-          data,
+          formData,
           {
-            headers: { Authorization: `Bearer ${token}` },
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
           },
         );
       }
@@ -100,12 +120,6 @@ const CategoryActionForm = () => {
   };
 
   const fields = [
-    {
-      key: "image",
-      label: "Image",
-      type: "text",
-      placeholder: "Enter image URL",
-    },
     {
       key: "name",
       label: "Category Name",
@@ -142,60 +156,86 @@ const CategoryActionForm = () => {
         {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
       </button>
 
-      <div className="actionForm flex items-center justify-center h-[90%]">
+      <div className="actionForm flex items-start justify-center px-3 pb-8">
         <form
-          className="bg-white w-full max-w-[600px] rounded-lg p-3"
+          className="bg-white w-full max-w-[760px] rounded-lg p-5"
           onSubmit={handleSubmit(submitHandler)}
         >
-          <h1 className="text-xl font-semibold mb-2">Categories</h1>
+          <h1 className="text-xl font-semibold mb-4">Categories</h1>
 
-          <div className="flex flex-wrap gap-2">
-            {fields.map((field) => (
-              <div
-                key={field.key}
-                className={`flex flex-col gap-2 ${
-                  field.type === "textarea"
-                    ? "w-full"
-                    : "w-full md:w-[calc(50%-8px)]"
-                }`}
-              >
-                <label className="text-sm font-medium text-gray-700">
-                  {field.label}
-                </label>
+          <div className="flex flex-col md:flex-row gap-6">
+            {/* LEFT: Image */}
+            <div className="w-full md:w-56 shrink-0 flex flex-col gap-2">
+              <label className="text-sm font-medium text-gray-700">Image</label>
 
-                {field.type === "textarea" ? (
-                  <textarea
-                    {...register(field.key)}
-                    placeholder={field.placeholder}
-                    rows={2}
-                    className="border border-gray-300 rounded-lg w-full p-2 outline-none focus:border-green-700"
-                  />
-                ) : field.type === "checkbox" ? (
-                  <input
-                    type="checkbox"
-                    {...register(field.key)}
-                    className="w-4 h-4 accent-green-700"
-                  />
-                ) : (
-                  <input
-                    type={field.type}
-                    {...register(field.key, {
-                      valueAsNumber: field.type === "number",
-                    })}
-                    placeholder={field.placeholder}
-                    className="border border-gray-300 rounded-lg w-full p-2 outline-none focus:border-green-700"
-                  />
-                )}
-              </div>
-            ))}
+              {actionFormMode === "edit" && (
+                <div className="w-full aspect-square rounded-lg border border-gray-300 bg-gray-100 overflow-hidden flex items-center justify-center">
+                  {selectedData?.image?.url ? (
+                    <img
+                      src={selectedData.image.url}
+                      alt="Category Image"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-xs text-gray-400">No image</span>
+                  )}
+                </div>
+              )}
+
+              <input
+                type="file"
+                accept="image/*"
+                {...register("image", {
+                  required: actionFormMode === "add",
+                })}
+                className="border border-gray-300 rounded-lg w-full p-1 outline-none focus:border-green-700 text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:bg-gray-100 file:text-gray-700 file:cursor-pointer"
+              />
+            </div>
+
+            {/* RIGHT: Category fields */}
+            <div className="flex-1 flex flex-col gap-3">
+              {fields.map((field) => (
+                <div key={field.key} className="flex flex-col gap-1">
+                  <label className="text-sm font-medium text-gray-700">
+                    {field.label}
+                  </label>
+
+                  {field.type === "textarea" ? (
+                    <textarea
+                      {...register(field.key)}
+                      placeholder={field.placeholder}
+                      rows={3}
+                      className="border border-gray-300 rounded-lg w-full p-2 outline-none focus:border-green-700 resize-none"
+                    />
+                  ) : field.type === "checkbox" ? (
+                    <input
+                      type="checkbox"
+                      {...register(field.key)}
+                      className="w-4 h-4 accent-green-700"
+                    />
+                  ) : (
+                    <input
+                      type={field.type}
+                      {...register(field.key, {
+                        valueAsNumber: field.type === "number",
+                      })}
+                      placeholder={field.placeholder}
+                      className="border border-gray-300 rounded-lg w-full p-2 outline-none focus:border-green-700"
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
 
-          <button
-            type="submit"
-            className="bg-green-700 hover:bg-green-800 text-white px-5 py-2 rounded-lg mt-4"
-          >
-            {actionFormMode === "add" ? "Add" : "Save"}
-          </button>
+          <div className="flex justify-end mt-5">
+            <button
+              type="submit"
+              className="bg-green-700 hover:bg-green-800 text-white px-6 py-2 rounded-lg"
+            >
+              {actionFormMode === "add" ? "Add" : "Save"}
+            </button>
+          </div>
         </form>
       </div>
     </div>

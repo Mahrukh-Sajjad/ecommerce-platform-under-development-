@@ -1,39 +1,78 @@
 const Category = require("../../models/category.models");
 const mongoose = require("mongoose");
+const cloudinary = require("../../../config/cloudinary");
 
 const createCategory = async (req, res) => {
+  const imageUploaded = req.file?.cloudinary;
+
+  const cleanupImage = async () => {
+    if (imageUploaded?.public_id) {
+      try {
+        await cloudinary.uploader.destroy(imageUploaded.public_id);
+      } catch (error) {
+        console.log("Cloudinary cleanup error:", error);
+      }
+    }
+  };
+
   try {
-    const { name, description, image, sortOrder, isActive } = req.body;
+    const { name, description, sortOrder, isActive } = req.body;
+
+    // Required fields validation
     if (!name) {
+      await cleanupImage();
+
       return res.status(400).json({
         success: false,
         message: "Category name is required",
       });
     }
+
+    // Image validation
+    if (!imageUploaded) {
+      return res.status(400).json({
+        success: false,
+        message: "Category image is required",
+      });
+    }
+
+    // Check existing category
     const existingCategory = await Category.findOne({
       name: name.trim(),
     });
+
     if (existingCategory) {
+      await cleanupImage();
+
       return res.status(409).json({
         success: false,
         message: "Category already exists",
       });
     }
 
+    // Create category
     const category = await Category.create({
       name: name.trim(),
       description: description?.trim() || "",
-      image,
+      image: {
+        url: imageUploaded.url,
+        public_id: imageUploaded.public_id,
+      },
       sortOrder,
       isActive,
     });
+
     return res.status(201).json({
       success: true,
       message: "Category created successfully",
       data: category,
     });
   } catch (error) {
-    console.log("errror in creating category", error);
+    console.log("Error in creating category:", error);
+
+    // Cleanup uploaded image if category creation fails
+    await cleanupImage();
+
     return res.status(500).json({
       success: false,
       message: "Internal server error",

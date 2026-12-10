@@ -215,17 +215,19 @@ const ProductActionForm = () => {
             <div className="w-full md:w-56 shrink-0 flex flex-col gap-2">
               <label className="text-sm font-medium text-gray-700">Image</label>
 
-              <div className="w-full aspect-square rounded-lg border border-gray-300 bg-gray-100 overflow-hidden flex items-center  justify-center ">
-                {selectedData?.image ? (
-                  <img
-                    src={selectedData.image}
-                    alt="Product Image"
-                    className=" w-full h-full object-cover "
-                  />
-                ) : (
-                  <span className="text-xs text-gray-400">No image</span>
-                )}
-              </div>
+              {actionFormMode === "edit" && (
+                <div className="w-full aspect-square rounded-lg border border-gray-300 bg-gray-100 overflow-hidden flex items-center  justify-center ">
+                  {actionFormMode == "edit" && selectedData?.image ? (
+                    <img
+                      src={selectedData.image.url}
+                      alt="Product Image"
+                      className=" w-full h-full object-cover "
+                    />
+                  ) : (
+                    <span className="text-xs text-gray-400">No image</span>
+                  )}
+                </div>
+              )}
 
               <input
                 type="file"

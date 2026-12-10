@@ -2,10 +2,6 @@ const Product = require("../../models/products.models");
 const Category = require("../../models/category.models");
 const cloudinary = require("../../../config/cloudinary");
 
-const Product = require("../../models/products.models");
-const Category = require("../../models/category.models");
-const cloudinary = require("../../../config/cloudinary");
-
 const createProduct = async (req, res) => {
   const imageUploaded = req.file?.cloudinary;
 
@@ -187,6 +183,25 @@ const deleteProduct = async (req, res) => {
   }
 };
 
+const getAllProducts = async (req, res) => {
+  try {
+    const products = await Product.find().populate("category");
+
+    return res.status(200).json({
+      success: true,
+      message: "Products fetched successfully",
+      totalProducts: products.length,
+      products,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch products",
+      error: error.message,
+    });
+  }
+};
+
 const getProductsByCategory = async (req, res) => {
   try {
     const { categoryId } = req.params;
@@ -238,7 +253,7 @@ const getProductsByCategory = async (req, res) => {
 module.exports = {
   createProduct,
   getAllProducts,
-  getSingleProduct,
+  // getSingleProduct,
   updateProduct,
   deleteProduct,
   getProductsByCategory,
